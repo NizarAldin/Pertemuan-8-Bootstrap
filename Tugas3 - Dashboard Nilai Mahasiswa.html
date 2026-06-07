@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tugas 3-Dashboard Nilai Mahasiswa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #273549;
+      --border: #334155;
+      --primary: #6366f1;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .topbar-brand {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.2rem;
+      color: var(--primary);
+      letter-spacing: -1px;
+    }
+
+    .topbar-brand span { color: var(--cyan); }
+
+    .topbar-nav { display: flex; gap: 1.5rem; list-style: none; }
+    .topbar-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: color .2s;
+    }
+    .topbar-nav a:hover, .topbar-nav a.active { color: var(--text); }
+    .topbar-nav a.active { color: var(--cyan); }
+
+    .main-content { padding: 2rem 1.5rem; max-width: 1200px; margin: auto; }
+
+    .profile-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      width: 250px; height: 250px;
+      border-radius: 50%;
+      top: -80px; right: -60px;
+      filter: blur(60px);
+    }
+
+    .profile-avatar {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-fallback {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--cyan) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      border: 3px solid var(--primary);
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .profile-sub { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: rgba(16,185,129,.15);
+      color: var(--green);
+      border: 1px solid rgba(16,185,129,.3);
+      border-radius: 100px;
+      padding: .25rem .9rem;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-top: .5rem;
+      letter-spacing: .5px;
+    }
+
+    .badge-status::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity:1; } 50% { opacity:.3; }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem 1.6rem;
+      transition: border-color .25s, transform .25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .stat-card:hover::after { opacity: 1; }
+
+    .stat-icon {
+      font-size: 2rem;
+      margin-bottom: .6rem;
+      display: block;
+    }
+
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: .3rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: .5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px; height: 20px;
+      background: linear-gradient(var(--primary), var(--cyan));
+      border-radius: 2px;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-card .table {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .table thead th {
+      background: var(--surface2);
+      border-color: var(--border);
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: .9rem 1.2rem;
+    }
+
+    .table tbody td {
+      border-color: var(--border);
+      padding: .85rem 1.2rem;
+      vertical-align: middle;
+      font-size: .88rem;
+    }
+
+    .table tbody tr {
+      transition: background .15s;
+    }
+
+    .table tbody tr:hover {
+      background: rgba(99,102,241,.06);
+    }
+
+    .grade-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .3rem .7rem;
+      border-radius: 8px;
+      letter-spacing: .5px;
+    }
+
+    .grade-a  { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+    .grade-b  { background: rgba(99,102,241,.15); color: #818cf8;      border: 1px solid rgba(99,102,241,.3); }
+    .grade-c  { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); }
+    .grade-de { background: rgba(239,68,68,.15);  color: var(--red);    border: 1px solid rgba(239,68,68,.3); }
+
+    .btn-detail {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: .3rem .8rem;
+      font-size: .78rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .btn-detail:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 1.5rem;
+    }
+
+    .modal-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      color: var(--cyan);
+    }
+
+    .btn-close { filter: invert(1) brightness(.6); }
+
+    .modal-body { padding: 1.5rem; }
+    .modal-footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row .key { color: var(--muted); font-weight: 600; }
+    .detail-row .val { font-weight: 700; }
+
+    .btn-modal-close {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .5rem 1.2rem;
+      font-weight: 600;
+      font-family: 'Nunito', sans-serif;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-modal-close:hover { background: var(--border); }
+
+    .dashboard-footer {
+      border-top: 1px solid var(--border);
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 576px) {
+      .profile-card { flex-direction: column; text-align: center; }
+      .topbar-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-brand">grade<span>.io</span></div>
+    <ul class="topbar-nav">
+      <li><a href="#" class="active">Dashboard</a></li>
+      <li><a href="#">Jadwal</a></li>
+      <li><a href="#">Transkrip</a></li>
+      <li><a href="#">Pengaturan</a></li>
+    </ul>
+    <div style="font-size:.8rem;color:var(--muted)">Semester Genap 2024/2025</div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="profile-card mb-4">
+      <div class="profile-avatar-fallback">🎓</div>
+      <div>
+        <div class="profile-name">Budi Santoso Pratama</div>
+        <div class="profile-sub">NIM: 2021010042 &nbsp;·&nbsp; Teknik Mistis &nbsp;·&nbsp; Angkatan 2021</div>
+        <div>
+          <span class="badge-status">AKTIF</span>
+        </div>
+      </div>
+      <div class="ms-auto text-end d-none d-md-block">
+        <div style="font-size:.75rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Semester</div>
+        <div style="font-family:'Space Mono',monospace;font-size:2.5rem;color:var(--primary);line-height:1">7</div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4">
+        <div class="stat-card">
+          <span class="stat-icon">📚</span>
+          <div class="stat-value">128</div>
+          <div class="stat-label">Total SKS</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="stat-card">
+          <span class="stat-icon">⭐</span>
+          <div class="stat-value" style="color:var(--cyan)">3.72</div>
+          <div class="stat-label">IPK Kumulatif</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <div class="stat-value" style="color:var(--green)">36</div>
+          <div class="stat-label">Mata Kuliah Lulus</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h6 class="section-title">Daftar Nilai Mahasiswa</h6>
+      <span style="font-size:.78rem;color:var(--muted)">Semester 7 - 8 Mata Kuliah</span>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+          <thead>
+            <tr>
+              <th style="width:48px">No</th>
+              <th>Mata Kuliah</th>
+              <th class="text-center" style="width:70px">SKS</th>
+              <th class="text-center" style="width:110px">Nilai Huruf</th>
+              <th class="text-center" style="width:110px">Nilai Angka</th>
+              <th class="text-center" style="width:90px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalKodeMK">-</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalBody"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-close" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-footer">
+    © 2025 grade.io - Sistem Informasi Akademik &nbsp;·&nbsp; Data diperbarui: 01 Mei 2025
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const mataKuliah = [
+      {
+        kode: 'TI-701', nama: 'Kecerdasan Buatan', sks: 3,
+        huruf: 'A', angka: 4.0,
+        dosen: 'Dr. Andi Wijaya, M.Sc.',
+        hari: 'Senin, 08:00-10:30',
+        ruang: 'Lab Komputer 3',
+        tahun: '2024/2025',
+        keterangan: 'Lulus dengan predikat sempurna. Sangat aktif dalam diskusi kelas.',
+      },
+      {
+        kode: 'TI-702', nama: 'Pengembangan Aplikasi Web', sks: 4,
+        huruf: 'A', angka: 4.0,
+        dosen: 'Ir. Siti Rahayu, M.T.',
+        hari: 'Selasa, 13:00-16:00',
+        ruang: 'Lab Multimedia',
+        tahun: '2024/2025',
+        keterangan: 'Proyek akhir mendapat penilaian terbaik di kelas.',
+      },
+      {
+        kode: 'TI-703', nama: 'Keamanan Sistem Informasi', sks: 3,
+        huruf: 'B+', angka: 3.5,
+        dosen: 'Dr. Rudi Hermawan, Ph.D.',
+        hari: 'Rabu, 10:00-12:30',
+        ruang: 'Ruang 4.2',
+        tahun: '2024/2025',
+        keterangan: 'Lulus dengan nilai baik. Perlu meningkatkan pemahaman pada topik kriptografi.',
+      },
+      {
+        kode: 'TI-704', nama: 'Manajemen Proyek TI', sks: 2,
+        huruf: 'B', angka: 3.0,
+        dosen: 'M. Faisal, M.M.',
+        hari: 'Kamis, 08:00-09:40',
+        ruang: 'Aula Gedung A',
+        tahun: '2024/2025',
+        keterangan: 'Performa stabil. Presentasi kelompok berjalan lancar.',
+      },
+      {
+        kode: 'TI-705', nama: 'Basis Data Lanjut', sks: 3,
+        huruf: 'A+', angka: 4.0,
+        dosen: 'Dr. Lina Kusuma, M.Cs.',
+        hari: 'Jumat, 09:00-11:30',
+        ruang: 'Lab Database',
+        tahun: '2024/2025',
+        keterangan: 'Nilai tertinggi di kelas. Sangat menguasai query optimisasi dan indexing.',
+      },
+      {
+        kode: 'TI-706', nama: 'Komputasi Cloud', sks: 3,
+        huruf: 'B+', angka: 3.5,
+        dosen: 'Drs. Bambang Prasetyo',
+        hari: 'Senin, 13:00-15:30',
+        ruang: 'Lab Jaringan',
+        tahun: '2024/2025',
+        keterangan: 'Deployment project berjalan baik pada platform AWS.',
+      },
+      {
+        kode: 'TI-707', nama: 'Matematika Diskrit', sks: 3,
+        huruf: 'C+', angka: 2.5,
+        dosen: 'Dr. Agus Santoso, M.Si.',
+        hari: 'Rabu, 07:00-09:30',
+        ruang: 'Ruang 2.1',
+        tahun: '2024/2025',
+        keterangan: 'Nilai cukup. Disarankan mengikuti kelas remedial topik teori graf.',
+      },
+      {
+        kode: 'TI-708', nama: 'Etika Profesi TI', sks: 2,
+        huruf: 'D', angka: 1.0,
+        dosen: 'H. Supriyadi, M.H.',
+        hari: 'Kamis, 12:00-13:40',
+        ruang: 'Ruang 1.3',
+        tahun: '2024/2025',
+        keterangan: 'Tidak memenuhi syarat kehadiran minimum. Wajib mengulang semester depan.',
+      },
+    ];
+
+    function gradeClass(h) {
+      if (h.startsWith('A')) return 'grade-a';
+      if (h.startsWith('B')) return 'grade-b';
+      if (h.startsWith('C')) return 'grade-c';
+      return 'grade-de';
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = mataKuliah.map((mk, i) => `
+        <tr>
+          <td style="color:var(--muted);font-family:'Space Mono',monospace;font-size:.8rem">${String(i+1).padStart(2,'0')}</td>
+          <td>
+            <div style="font-weight:700">${mk.nama}</div>
+            <div style="font-size:.75rem;color:var(--muted);font-family:'Space Mono',monospace">${mk.kode}</div>
+          </td>
+          <td class="text-center">
+            <span style="font-family:'Space Mono',monospace;font-weight:700">${mk.sks}</span>
+          </td>
+          <td class="text-center">
+            <span class="grade-badge ${gradeClass(mk.huruf)}">${mk.huruf}</span>
+          </td>
+          <td class="text-center" style="font-family:'Space Mono',monospace;font-weight:700">
+            ${mk.angka.toFixed(1)}
+          </td>
+          <td class="text-center">
+            <button class="btn-detail" onclick="openModal(${i})">Detail</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openModal(idx) {
+      const mk = mataKuliah[idx];
+      document.getElementById('modalKodeMK').textContent = `${mk.kode} - ${mk.nama}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-row"><span class="key">Kode MK</span><span class="val">${mk.kode}</span></div>
+        <div class="detail-row"><span class="key">Nama Mata Kuliah</span><span class="val">${mk.nama}</span></div>
+        <div class="detail-row"><span class="key">SKS</span><span class="val">${mk.sks} SKS</span></div>
+        <div class="detail-row"><span class="key">Nilai Huruf</span>
+          <span class="val"><span class="grade-badge ${gradeClass(mk.huruf)}">${mk.huruf}</span></span>
+        </div>
+        <div class="detail-row"><span class="key">Nilai Angka</span>
+          <span class="val" style="font-family:'Space Mono',monospace">${mk.angka.toFixed(2)}</span>
+        </div>
+        <div class="detail-row"><span class="key">Dosen Pengampu</span><span class="val">${mk.dosen}</span></div>
+        <div class="detail-row"><span class="key">Jadwal</span><span class="val">${mk.hari}</span></div>
+        <div class="detail-row"><span class="key">Ruang</span><span class="val">${mk.ruang}</span></div>
+        <div class="detail-row"><span class="key">Tahun Akademik</span><span class="val">${mk.tahun}</span></div>
+        <div class="detail-row"><span class="key">Catatan</span>
+          <span class="val" style="max-width:240px;text-align:right;font-size:.82rem;color:var(--muted)">${mk.keterangan}</span>
+        </div>
+      `;
+      new bootstrap.Modal(document.getElementById('detailModal')).show();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
